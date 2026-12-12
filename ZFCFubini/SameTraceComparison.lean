@@ -226,16 +226,16 @@ theorem extend_restrict_finiteSlices (Z H : ScottOpens (Point M)) (htr : trace H
   classical
   apply finiteSlices_congr_on_S
   intro x hx
-  simp only [extendFiniteTuple, dif_pos hx]
+  simp only [extendFiniteTuple, dite_eq_left hx]
 
 theorem sup_right_scottContinuous {P : Type v} [SemilatticeSup P] (B : P) :
     ScottContinuous (fun U : P => U ⊔ B) := by
-  simpa only [Function.comp_def] using
+  simpa only [Function.comp_def] using!
     (ScottContinuous.id.prodMk (ScottContinuous.const B)).comp ScottContinuous.sup₂
 
 theorem sup_left_scottContinuous {P : Type v} [SemilatticeSup P] (B : P) :
     ScottContinuous (fun U : P => B ⊔ U) := by
-  simpa only [Function.comp_def] using
+  simpa only [Function.comp_def] using!
     ((ScottContinuous.const B).prodMk ScottContinuous.id).comp ScottContinuous.sup₂
 
 theorem background_scottContinuous {P : Type v} [SemilatticeSup P] (B C : P) :
@@ -255,7 +255,7 @@ theorem scottOpen_capture_map {P : Type u} {Q : Type v} [PartialOrder P] [Partia
 def innerOpens (U : Opens X) : Set (Opens X) := {V | closure (V : Set X) ⊆ U}
 
 theorem innerOpens_nonempty (U : Opens X) : (innerOpens U).Nonempty := by
-  exact ⟨⊥, by simp only [innerOpens, Set.mem_setOf_eq, Opens.coe_bot, closure_empty, Set.empty_subset]⟩
+  exact ⟨⊥, by simp only [innerOpens, Set.mem_ofPred_eq, Opens.coe_bot, closure_empty, Set.empty_subset]⟩
 
 theorem innerOpens_directed (U : Opens X) : DirectedOn (· ≤ ·) (innerOpens U) := by
   intro V hV W hW

@@ -83,7 +83,7 @@ theorem finite_subunion_formula {X : Type u} {I : Type v}
     simp only [F, Finset.sup_eq_iSup, ← iSup_eq_iSup_finset]
   have he := (radonValuation μ).map_iSup F hF.directed_le
   rw [hsup] at he
-  simpa only [radonValuation_apply, Opens.coe_iSup, O, F, Finset.sup_eq_iSup] using he
+  simpa only [radonValuation_apply, Opens.coe_iSup, O, F, Finset.sup_eq_iSup] using! he
 
 /-- Source Lemma `lem:radon` (i), with genuinely arbitrary directed families. -/
 theorem directed_open_measure {X : Type u} {I : Type v} [Nonempty I]
@@ -133,10 +133,10 @@ theorem positive_compact_carrier {X : Type u}
     split_ifs with hb
     · exact hb
     · simp
-  have hDae : D =ᵐ[μ] C := diff_ae_eq_self.mpr hCV0
+  have hDae : D =ᵐ[μ] C := sdiff_ae_eq_self.mpr hCV0
   have hDpos : 0 < μ D := by rw [hDae.measure_eq]; exact hCpos
   have hDc : IsCompact D := hCc.diff hVo
-  refine ⟨D, diff_subset.trans hCE, hDpos, hDc, ?_⟩
+  refine ⟨D, sdiff_subset.trans hCE, hDpos, hDc, ?_⟩
   intro W hWo hWn
   obtain ⟨O, hOo, hOW⟩ := isOpen_induced_iff.mp hWo
   obtain ⟨x, hxW⟩ := hWn

@@ -22,10 +22,11 @@ noncomputable def finiteNullPatch (M : NullSet) (F : Finset Circle) :
   letI : TopologicalSpace Circle := densityTopology
   refine ⟨M.valᶜ ∪ (F : Set Circle), ?_⟩
   have hn : volume (M.val \ (F : Set Circle)) = 0 :=
-    measure_mono_null Set.diff_subset M.property.2
+    measure_mono_null Set.sdiff_subset M.property.2
+  change DensityOpen (M.valᶜ ∪ (F : Set Circle))
   convert densityOpen_null_compl hn using 1
   ext y
-  simp only [mem_compl_iff, mem_diff, mem_union, Finset.mem_coe]
+  simp only [mem_compl_iff, mem_sdiff, mem_union, Finset.mem_coe]
   tauto
 
 abbrev PatchIndex (M M0 : NullSet) := Finset ↥(M.val \ M0.val)
@@ -73,7 +74,7 @@ theorem patch_subset_conull (M M0 : NullSet) (hM : M0 ≤ M) (F : PatchIndex M M
 theorem patchH_le_L (M M0 : NullSet) (hM : M0 ≤ M) (F : PatchIndex M M0) :
     patchH M M0 F ≤ L circleModel (conullOpen M0) := by
   apply le_L_iff.mpr
-  rw [patchH, trace_H]
+  erw [patchH, trace_H]
   exact patch_subset_conull M M0 hM F
 
 theorem patch_union_trace (M M0 : NullSet) (hM : M0 ≤ M) :
@@ -85,18 +86,20 @@ theorem patch_union_trace (M M0 : NullSet) (hM : M0 ≤ M) :
   constructor
   · rintro ⟨F, hyF⟩
     have hy : y ∈ finiteNullPatch M (patchFinite M M0 F) := by
-      simpa only [← mem_trace, patchH, trace_H] using hyF
+      change y ∈ trace (patchH M M0 F) at hyF
+      erw [patchH, trace_H] at hyF
+      exact hyF
     exact patch_subset_conull M M0 hM F hy
   · intro hyM0
     by_cases hyM : y ∈ M.val
     · let z : ↥(M.val \ M0.val) := ⟨y, hyM, hyM0⟩
       refine ⟨{z}, ?_⟩
       change y ∈ trace (patchH M M0 {z})
-      rw [patchH, trace_H]
+      erw [patchH, trace_H]
       exact Or.inr (Finset.mem_image.mpr ⟨z, by simp, rfl⟩)
     · refine ⟨∅, ?_⟩
       change y ∈ trace (patchH M M0 ∅)
-      rw [patchH, trace_H]
+      erw [patchH, trace_H]
       exact Or.inl hyM
 
 theorem source_index_comparison {D : Set Omega} {Nbad : Set Circle}
@@ -111,10 +114,10 @@ theorem source_index_comparison {D : Set Omega} {Nbad : Set Circle}
   have hJL : J ≤ L circleModel (conullOpen M0) :=
     iSup_le (patchH_le_L M M0 hM)
   have htrJ : trace J = trace (L circleModel (conullOpen M0)) := by
-    rw [trace_L]
+    erw [trace_L]
     exact patch_union_trace M M0 hM
   have hLavoid : trace (L circleModel (conullOpen M0)) ⊆ M0.valᶜ := by
-    rw [trace_L]; exact Set.Subset.rfl
+    erw [trace_L]; exact Set.Subset.rfl
   obtain ⟨s, _, hsA⟩ := same_trace_comparison circleModel randomOpen randomOpen_continuous
     D Nbad M0.val hbad hit J (L circleModel (conullOpen M0)) ⊥ hJL htrJ hLavoid A
     Set.univ isOpen_univ (by
@@ -132,7 +135,7 @@ theorem source_index_comparison {D : Set Omega} {Nbad : Set Circle}
   let W1 : Set D := {t | WithScott.toScott
     (H_ordinary circleModel (randomOpen t.val) ⊔ patchH M M0 F) ∈ A}
   have hW1 : IsOpen W1 := by
-    simpa only [sup_bot_eq] using
+    simpa only [sup_bot_eq] using!
       (noise_event_isOpen circleModel randomOpen randomOpen_continuous ⊥ (patchH M M0 F) A).preimage
         continuous_subtype_val
   have hFavoid : ∀ y ∈ F0, y ∉ Nbad := by
@@ -154,14 +157,14 @@ theorem source_index_comparison {D : Set Omega} {Nbad : Set Circle}
   let Z : SourceQ := H0 ⊓ C
   have hHC : trace H0 ⊆ trace C := by
     dsimp only [H0, C]
-    rw [patchH, trace_H, trace_sup, trace_L, trace_H_ordinary]
+    erw [patchH, trace_H, trace_sup, trace_L, trace_H_ordinary]
     exact Set.union_subset_union_right _ hFB
   have htrZ : trace Z = trace H0 := by
     change trace H0 ∩ trace C = trace H0
     exact Set.inter_eq_left.mpr hHC
   have hHavoid : trace H0 ⊆ M0.valᶜ := by
     dsimp only [H0]
-    rw [patchH, trace_H]
+    erw [patchH, trace_H]
     exact patch_subset_conull M M0 hM F
   let W2 : Set D := {t | closure (B0 : Set Circle) ⊆ randomOpen t.val}
   have hW2 : IsOpen W2 :=

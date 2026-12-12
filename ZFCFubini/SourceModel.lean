@@ -61,7 +61,8 @@ theorem trace_H_ordinary {X : Type*} [MetricSpace X] (M : FilterDcpo.Model X)
 
 theorem sourceG_trace (M : NullSet) (t : Omega) :
     FilterDcpo.trace (sourceG M t) = (randomOpen t : Set Circle) ∪ M.valᶜ := by
-  rw [sourceG, trace_sup, trace_H_ordinary, FilterDcpo.trace_L]
-  rfl
+  rw [sourceG, trace_sup, trace_H_ordinary]
+  exact congrArg (fun S : Set Circle => (randomOpen t : Set Circle) ∪ S)
+    (FilterDcpo.trace_L circleModel (conullOpen M))
 
 end ZFCFubini

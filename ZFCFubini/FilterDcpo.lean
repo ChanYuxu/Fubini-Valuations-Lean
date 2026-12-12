@@ -173,14 +173,14 @@ theorem directed_kernels_eventually_subset {M : Model X} {ι : Type v} [Nonempty
     obtain ⟨k, hik, hjk⟩ := hd i j
     exact ⟨k, Point.kernel_antitone hik, Point.kernel_antitone hjk⟩
   obtain ⟨i, hi⟩ := ((p i₀).kernel_compact.diff hU).elim_directed_family_closed
-    (fun i => (p i).kernel) (fun i => (p i).kernel_compact.isClosed) he hk
+    (fun i => (p i).kernel) (fun i => (p i).kernel_compact.isClosed) (Set.disjoint_iff_inter_eq_empty.mpr he) hk
   obtain ⟨j, hj₀, hji⟩ := hd i₀ i
   refine ⟨j, ?_⟩
   intro y hy
   by_contra hyU
   have : y ∈ ((p i₀).kernel \ U) ∩ (p i).kernel :=
     ⟨⟨Point.kernel_antitone hj₀ hy, hyU⟩, Point.kernel_antitone hji hy⟩
-  exact (Set.eq_empty_iff_forall_notMem.mp hi) y this
+  exact (Set.eq_empty_iff_forall_notMem.mp (Set.disjoint_iff_inter_eq_empty.mp hi)) y this
 
 /-- Source equation (3.4): the actual union filter and fixed label. -/
 noncomputable def sameLabelSup {M : Model X} {ι : Type v} [Nonempty ι]
@@ -257,7 +257,7 @@ theorem point_isDcpo (M : Model X) : IsDcpo (Point M) := by
     have hx : ∀ p : A, p.val.label = p₀.label := by
       intro p; by_contra h; exact hdiff ⟨p, p.property, p₀, hp₀, h⟩
     refine ⟨sameLabelSup (fun p : A => p.val) hval p₀.label hx, ?_⟩
-    simpa only [Subtype.range_coe_subtype, Set.setOf_mem_eq] using
+    simpa only [Subtype.range_coe_subtype, Set.ofPred_mem_eq] using
       sameLabelSup_isLUB (fun p : A => p.val) hval p₀.label hx
 
 /-- The fixed-label branch, with the induced order. -/
@@ -296,7 +296,7 @@ theorem branch_inclusion_scottContinuous (M : Model X) (x : X) :
   letI : Nonempty A := hn.to_subtype
   have h := sameLabelSup_isLUB (fun p : A => p.val.val)
     (Directed.mono_comp (· ≤ ·) (fun _ _ h => h) hd.directed_val) x (fun p => p.val.property)
-  convert h using 1
+  convert! h using 1
   ext q
   simp only [Set.mem_image, Set.mem_range]
   constructor
@@ -383,7 +383,7 @@ theorem membership_isOpen (M : Model X) (U : Set X) :
       have hx : ∀ q : A, q.val.label = a.label := by
         intro q; by_contra h; exact hdiff ⟨q, q.property, a, ha, h⟩
       have hp' : IsLUB A (sameLabelSup (fun q : A => q.val) hd.directed_val a.label hx) := by
-        simpa only [Subtype.range_coe_subtype, Set.setOf_mem_eq] using
+        simpa only [Subtype.range_coe_subtype, Set.ofPred_mem_eq] using
           sameLabelSup_isLUB (fun q : A => q.val) hd.directed_val a.label hx
       have he := hp.unique hp'
       have : ∃ q : A, U ∈ q.val.filter := by

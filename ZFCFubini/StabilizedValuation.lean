@@ -110,7 +110,7 @@ theorem stabilizedEvent_arbitrary_union_defect_null
   obtain ⟨x, hxD⟩ := hD.nonempty
   have hxσ : F σ x ∈ (⨆ j, A j : ScottOpens Q) := mem_iInter.mp (hDB hxD).1 σ
   have hxunion : F σ x ∈ ⋃ j, (A j : Set (WithScott Q)) := by
-    simpa only [← Opens.coe_iSup] using hxσ
+    simpa only [← Opens.coe_iSup] using! hxσ
   obtain ⟨j, hj⟩ := mem_iUnion.mp hxunion
   exact Set.disjoint_left.mp (htest j) hxD hj
 
@@ -128,7 +128,7 @@ theorem stabilizedEvent_mass_iSup
     exact stabilizedEvent_mono hI F hanti hc (le_iSup A j) hj
   have hnull := stabilizedEvent_arbitrary_union_defect_null hI F hanti hc μ hcompare A
   have hreverse : μ (B \ (stabilizedEvent hI F hanti hc (⨆ j, A j) : Set X)) = 0 := by
-    rw [diff_eq_empty.mpr hsub, measure_empty]
+    rw [sdiff_eq_empty.mpr hsub, measure_empty]
   have heq : μ (stabilizedEvent hI F hanti hc (⨆ j, A j) : Set X) = μ B :=
     (ae_eq_set.2 ⟨hnull, hreverse⟩).measure_eq
   rw [heq]
@@ -162,7 +162,7 @@ def stabilizedValuation [Nonempty I] (hcompare : CarrierIndexComparison F μ) :
     · intro z hz
       change μ (stabilizedEvent hI F hanti hc p : Set X) ≤ z
       letI : Nonempty D := hn.to_subtype
-      have hp' : p = ⨆ A : D, A.val := hp.unique (by simpa using isLUB_sSup D)
+      have hp' : p = ⨆ A : D, A.val := hp.unique (by simpa using! isLUB_sSup D)
       rw [hp', stabilizedEvent_mass_iSup hI F hanti hc μ hcompare
         (fun A : D => A.val) (by
           intro A B

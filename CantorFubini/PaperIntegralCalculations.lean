@@ -99,11 +99,11 @@ theorem paperIntegral_realIndicator {X : Type u} [TopologicalSpace X]
     · have he : (⟨{x | a < realIndicator U x}, realIndicator_isRealLSC U a⟩ : Opens X) = U := by
         ext x
         by_cases hx : x ∈ U <;> simp [realIndicator, hx, h1, not_lt.mpr ha]
-      rw [he, if_pos h1]
+      rw [he, ite_eq_left h1]
     · have he : (⟨{x | a < realIndicator U x}, realIndicator_isRealLSC U a⟩ : Opens X) = ⊥ := by
         ext x
         by_cases hx : x ∈ U <;> simp [realIndicator, hx, h1, not_lt.mpr ha]
-      rw [he, realMass_empty, if_neg h1]
+      rw [he, realMass_empty, ite_eq_right h1]
   calc
     (∫ a : ℝ in Icc (0 : ℝ) 1, realMass μ
         ⟨{x | a < realIndicator U x}, realIndicator_isRealLSC U a⟩) =

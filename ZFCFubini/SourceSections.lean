@@ -56,7 +56,7 @@ theorem sourcePsi_evaluation (p : SourceP) : sourcePsi (evaluationOpen p) = kern
   apply Opens.ext
   ext t
   rw [sourcePsi_literal]
-  simp only [mem_iInter, mem_setOf_eq]
+  simp only [mem_iInter, mem_ofPred_eq]
   constructor
   · intro ht
     have ht0 := ht (nullSingleton p.label)

@@ -86,10 +86,10 @@ theorem densityPoints_ae_restrict (A : Set Circle) :
     intro r
     dsimp only [id_eq]
     rw [(AddCircle.closedBall_ae_eq_ball (x := x) (ε := r)).measure_eq,
-      ((ae_eq_refl A).inter (AddCircle.closedBall_ae_eq_ball (x := x) (ε := r))).measure_eq]
+      (ae_eq_set_inter (ae_eq_refl A) (AddCircle.closedBall_ae_eq_ball (x := x) (ε := r))).measure_eq]
   have ht := (ENNReal.tendsto_toReal (by simp : (1 : ℝ≥0∞) ≠ ∞)).comp ho
-  simpa only [ENNReal.toReal_one, ENNReal.toReal_div, densityPoints,
-    mem_setOf_eq, densityRatio, Function.comp_def] using ht
+  simp only [ENNReal.toReal_one, ENNReal.toReal_div, Function.comp_def] at ht
+  exact ht
 
 theorem densityRatio_nonneg (A : Set Circle) (x : Circle) (r : ℝ) :
     0 ≤ densityRatio A x r := by unfold densityRatio; positivity
@@ -116,21 +116,23 @@ theorem densityRatio_congr_ae {A B : Set Circle}
     (hAB : A =ᵐ[(volume : Measure Circle)] B) (x : Circle) (r : ℝ) :
     densityRatio A x r = densityRatio B x r := by
   unfold densityRatio
-  rw [(hAB.inter (ae_eq_refl (ball x r))).measure_eq]
+  have he : volume (A ∩ ball x r) = volume (B ∩ ball x r) :=
+    (ae_eq_set_inter hAB (ae_eq_refl (ball x r))).measure_eq
+  rw [he]
 
 theorem densityPoints_congr_ae {A B : Set Circle}
     (hAB : A =ᵐ[(volume : Measure Circle)] B) : densityPoints A = densityPoints B := by
   ext x
   have he := funext (densityRatio_congr_ae hAB x)
-  simp only [densityPoints, mem_setOf_eq, he]
+  simp only [densityPoints, mem_ofPred_eq, he]
 
 theorem densityRatio_compl_add (A : Set Circle)
     (hA : NullMeasurableSet A (volume : Measure Circle)) (x : Circle)
     {r : ℝ} (hr : 0 < r) :
     densityRatio A x r + densityRatio Aᶜ x r = 1 := by
   have hsum : volume (A ∩ ball x r) + volume (Aᶜ ∩ ball x r) = volume (ball x r) := by
-    simpa only [inter_comm, diff_eq, compl_compl] using
-      measure_inter_add_diff₀ (μ := (volume : Measure Circle)) (ball x r) hA
+    simpa only [inter_comm, sdiff_eq, compl_compl] using
+      measure_inter_add_sdiff₀ (μ := (volume : Measure Circle)) (ball x r) hA
   have hreal : (volume (A ∩ ball x r)).toReal +
       (volume (Aᶜ ∩ ball x r)).toReal = (volume (ball x r)).toReal := by
     rw [← ENNReal.toReal_add (measure_ne_top _ _) (measure_ne_top _ _), hsum]

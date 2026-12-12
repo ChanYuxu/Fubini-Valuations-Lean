@@ -24,7 +24,7 @@ theorem nullRemovedOpen_inter {U V : Set X}
   obtain ⟨O, hO, N, hN, rfl⟩ := hU
   obtain ⟨P, hP, L, hL, rfl⟩ := hV
   refine ⟨O ∩ P, hO.inter hP, N ∪ L, measure_union_null hN hL, ?_⟩
-  ext x; simp only [mem_inter_iff, mem_diff, mem_union]; tauto
+  ext x; simp only [mem_inter_iff, mem_sdiff, mem_union]; tauto
 
 variable [SecondCountableTopology X]
 
@@ -48,8 +48,8 @@ theorem nullRemovedOpen_iUnion {I : Type v} (U : I → Set X)
   refine ⟨⋃ i, O i, isOpen_iUnion hO, (⋃ i, O i) \ ⋃ i, U i, ?_, ?_⟩
   · simp_rw [he]
     exact removed_union_null m O N hO hN
-  · have hsub : (⋃ i, U i) ⊆ ⋃ i, O i := iUnion_mono (fun i => by rw [he i]; exact diff_subset)
-    exact (diff_diff_cancel_left hsub).symm
+  · have hsub : (⋃ i, U i) ⊆ ⋃ i, O i := iUnion_mono (fun i => by rw [he i]; exact sdiff_subset)
+    exact (sdiff_sdiff_cancel_left hsub).symm
 
 @[implicit_reducible] def nullTopology : TopologicalSpace X where
   IsOpen := NullRemovedOpen m
@@ -68,7 +68,7 @@ theorem nullRemovedOpen_nullMeasurable [OpensMeasurableSpace X] {U : Set X}
   exact hO.measurableSet.nullMeasurableSet.diff (NullMeasurableSet.of_null hN)
 
 theorem measure_nullRemoved (O N : Set X) (hN : m N = 0) : m (O \ N) = m O :=
-  measure_diff_null hN
+  measure_sdiff_null hN
 
 /-- The completed probability in the source has exactly the same value on
 every subset, not merely on Borel sets. Mathlib completion keeps outer measure. -/
@@ -81,9 +81,9 @@ theorem completed_null_family : {N : Set X | m.completion N = 0} =
 theorem measure_removed_iUnion {I : Type v} (O N : I → Set X)
     (hO : ∀ i, IsOpen (O i)) (hN : ∀ i, m (N i) = 0) :
     m (⋃ i, O i \ N i) = m (⋃ i, O i) := by
-  have hsub : (⋃ i, O i \ N i) ⊆ ⋃ i, O i := iUnion_mono (fun _ => diff_subset)
-  rw [← measure_diff_null (s := ⋃ i, O i) (removed_union_null m O N hO hN)]
-  rw [diff_diff_cancel_left hsub]
+  have hsub : (⋃ i, O i \ N i) ⊆ ⋃ i, O i := iUnion_mono (fun _ => sdiff_subset)
+  rw [← measure_sdiff_null (s := ⋃ i, O i) (removed_union_null m O N hO hN)]
+  rw [sdiff_sdiff_cancel_left hsub]
 
 theorem nullRemoved_directed_measure [T2Space X] [OpensMeasurableSpace X]
     [IsFiniteMeasure m] [m.InnerRegular]

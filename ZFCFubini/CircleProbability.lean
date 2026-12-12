@@ -64,7 +64,7 @@ theorem one_sub_prod_one_sub_le_sum {ι : Type*} (f : ι → ℝ)
   | @insert a s ha ih =>
       rw [Finset.prod_insert ha, Finset.sum_insert ha]
       have hprod : ∏ i ∈ s, (1 - f i) ≤ 1 :=
-        Finset.prod_le_one (fun i _ => sub_nonneg.mpr (hf1 i))
+        Finset.prod_le_one₀ (fun i _ => sub_nonneg.mpr (hf1 i))
           (fun i _ => by linarith [hf0 i])
       have hmul := mul_le_of_le_one_right (hf0 a) hprod
       nlinarith
@@ -92,7 +92,7 @@ theorem intervalFactors_tprod_upper {ε : ℝ} (hε : 0 ≤ ε) (hε1 : ε < 1) 
   have he : ∀ᶠ s : Finset ℕ in atTop,
       (∏ n ∈ s, (1 - intervalLength ε n)) ≤ 1 - intervalLength ε 0 := by
     refine eventually_atTop.mpr ⟨{0}, fun s hs => ?_⟩
-    have h := Finset.prod_le_prod_of_subset_of_le_one hs
+    have h := Finset.prod_le_prod_of_subset_of_le_one₀ hs
       (fun n _ => (sub_pos.mpr (intervalLength_lt_one hε hε1 n)).le)
       (fun n _ _ => by linarith [intervalLength_nonneg hε n])
     simpa using h
@@ -251,8 +251,9 @@ theorem pointHit_probability (y : Circle) :
     parameterMeasure (pointHit y) = ENNReal.ofReal q := by
   have he : circleRadius epsilon = radius := funext circleRadius_epsilon_eq_radius
   have h := ballPointHit_probability epsilon_pos epsilon_lt_one y
-  simpa only [ballPointHit, pointHit, he, randomOpen, randomOpenPullback, id_eq,
-    preimage_id, q] using h
+  unfold ballPointHit at h
+  rw [he] at h
+  exact h
 
 /-- Finite-coordinate independence forces the forbidden ordinary closed set
 outside a positive sample union to be Haar null. Adapted from the elementary
@@ -329,7 +330,7 @@ theorem hitting_finite {D : Set Omega} {N : Set Circle}
     intro S
     induction S using Finset.induction_on with
     | empty => intro _; simp only [Finset.notMem_empty, IsEmpty.forall_iff, implies_true,
-        setOf_true]; exact ⟨isOpen_univ, dense_univ⟩
+        ofPred_true]; exact ⟨isOpen_univ, dense_univ⟩
     | @insert a S ha ih =>
       intro hSF
       have haF : a ∈ F := hSF (by simp)

@@ -37,7 +37,7 @@ noncomputable def shrinkingBase_of_countablyBased (p : Point M)
   have hfin : ∀ S : Finset ℕ, (⋂ i ∈ S, a i) ∈ p.filter := by
     intro S
     induction S using Finset.induction_on with
-    | empty => simpa using p.filter.univ_mem
+    | empty => simpa using! p.filter.univ_mem
     | @insert i S hiS ih =>
       rw [Finset.set_biInter_insert]
       exact p.filter.inter_mem (ha i) ih

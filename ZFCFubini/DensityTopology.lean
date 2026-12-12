@@ -38,7 +38,7 @@ theorem densityOpen_univ : DensityOpen (univ : Set Circle) :=
 theorem densityOpen_null_compl {M : Set Circle} (hM : volume M = 0) : DensityOpen Mᶜ := by
   have he : Mᶜ =ᵐ[(volume : Measure Circle)] (univ : Set Circle) := by
     filter_upwards [show ∀ᵐ x ∂(volume : Measure Circle), x ∉ M from
-      (ae_iff.mpr (by simpa only [not_not, setOf_mem_eq] using hM))] with x hx
+      (ae_iff.mpr (by simpa only [not_not, ofPred_mem_eq] using hM))] with x hx
     exact propext ⟨fun _ => mem_univ x, fun _ => hx⟩
   refine ⟨(NullMeasurableSet.of_null hM).compl, ?_⟩
   intro x _
@@ -154,7 +154,7 @@ theorem densityOpen_iUnion_and_measure {I : Type u} (U : I → Set Circle)
     · rw [← hCs]
       exact measure_mono subset_union_left
   have hdiff (i : I) : volume (U i \ C) = 0 := by
-    rw [measure_diff' _ hCm (measure_ne_top _ _), union_comm, hCunion i, hCs, tsub_self]
+    rw [measure_sdiff' _ hCm (measure_ne_top _ _), union_comm, hCunion i, hCs, tsub_self]
   have hCdensity (i : I) : U i ⊆ densityPoints C := by
     intro x hx
     have hle : U i ≤ᵐ[(volume : Measure Circle)] C := ae_le_set.mpr (hdiff i)

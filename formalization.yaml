@@ -31,7 +31,7 @@ sources:
     location: "Cantor-ideal version, Lemma 6.2 and Theorem 6.3, pp. 16–17, equations (6.5)–(6.7)"
     note: >-
       The public PDF has no byline. SHA-256 c67d834b5fb59ed4575661d4409831338bd98204b021de5246809a3a962825c3.
-      The earlier main theorem states positivity. The bound 1/4 ≤ q is proved by q_bounds.
+      The AI-use statement appears on p. 18. The earlier main theorem states positivity. The bound 1/4 ≤ q is proved by q_bounds.
   - title: "A probabilistic powerdomain of evaluations"
     authors: ["Claire Jones", "Gordon D. Plotkin"]
     type: paper
@@ -101,6 +101,8 @@ fidelity:
     The comparison is confined to the two named results. The common statement
     specifies the incidence relation and the values of both iterated integrals.
     The particular carriers and valuations are exhibited in the proofs.
+    The port represents a fair coin by the uniform measure on the two
+    Boolean values. It proves normalization and mass 1/2 for each value.
     The interior in the integral definition has no effect on lower
     semicontinuous functions. See README.md for the scope of the comparison.
 alignment:

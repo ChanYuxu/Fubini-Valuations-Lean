@@ -222,16 +222,16 @@ theorem extend_restrict_finiteSlices (Z H : ScottOpens (IdealPoint m)) (htr : tr
   classical
   apply finiteSlices_congr_on_S
   intro x hx
-  simp only [extendFiniteTuple, dif_pos hx]
+  simp only [extendFiniteTuple, dite_eq_left hx]
 
 theorem sup_right_scottContinuous {P : Type v} [SemilatticeSup P] (B : P) :
     ScottContinuous (fun U : P => U ⊔ B) := by
-  simpa only [Function.comp_def] using
+  simpa only [Function.comp_def, Function.const_apply, id_eq] using
     (ScottContinuous.id.prodMk (ScottContinuous.const B)).comp ScottContinuous.sup₂
 
 theorem sup_left_scottContinuous {P : Type v} [SemilatticeSup P] (B : P) :
     ScottContinuous (fun U : P => B ⊔ U) := by
-  simpa only [Function.comp_def] using
+  simpa only [Function.comp_def, Function.const_apply, id_eq] using
     ((ScottContinuous.const B).prodMk ScottContinuous.id).comp ScottContinuous.sup₂
 
 theorem background_scottContinuous {P : Type v} [SemilatticeSup P] (B C : P) :

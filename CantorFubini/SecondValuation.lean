@@ -86,11 +86,11 @@ abbrev RemovedFinset {m : Measure X} (M M₀ : NullIndex m) :=
 
 def removalOpen {m : Measure X} (M : NullIndex m) (F : Finset X) :
     ScottOpens (IdealPoint m) :=
-  A m (M.val \ (F : Set X)) (measure_mono_null diff_subset M.property)
+  A m (M.val \ (F : Set X)) (measure_mono_null sdiff_subset M.property)
 
 theorem removalOpen_mono {m : Measure X} (M : NullIndex m) : Monotone (removalOpen M) := by
   intro F K hFK
-  exact A_antitone m _ _ (diff_subset_diff_right hFK)
+  exact A_antitone m _ _ (sdiff_subset_sdiff_right hFK)
 
 theorem removalOpen_directed {m : Measure X} (M M₀ : NullIndex m) :
     Directed (· ≤ ·) (fun F : RemovedFinset M M₀ => removalOpen M F.val) := by
@@ -172,7 +172,7 @@ theorem index_comparison {D : Set T} {Nbad : Set X}
   obtain ⟨s, _, hsJ⟩ := same_trace_comparison R hR stagePrefix hprefix hprefixLUB
     hprefixCompact hclopen hbad hit J (A m M₀.val M₀.property) ⊥
     (removalUnion_le M M₀ hM) hJtr havoid₀ A₀ univ isOpen_univ
-    ⟨⟨t, htD⟩, mem_univ _, by simpa only [G, sup_bot_eq] using htG⟩
+    ⟨⟨t, htD⟩, mem_univ _, by simpa only [G, sup_bot_eq] using! htG⟩
   simp only [sup_bot_eq] at hsJ
   letI : Nonempty (RemovedFinset M M₀) := ⟨⟨∅, by simp⟩⟩
   have hJlub : IsLUB (range (fun F : RemovedFinset M M₀ => removalOpen M F.val)) J := by
@@ -188,7 +188,7 @@ theorem index_comparison {D : Set T} {Nbad : Set X}
     exact (F.property hx).2 (hbad hxN)
   let W₁ : Set D := {u | WithScott.toScott (B m (R u.val) ⊔ removalOpen M F.val) ∈ A₀}
   have hW₁ : IsOpen W₁ := by
-    simpa only [sup_bot_eq] using
+    simpa only [sup_bot_eq] using!
       (noise_event_isOpen R hR ⊥ (removalOpen M F.val) A₀).preimage continuous_subtype_val
   obtain ⟨t₁, ht₁W, hFt₁⟩ := hit F.val hFavoid W₁ hW₁ ⟨s, hsH⟩
   obtain ⟨V, hVc, hFV, hVt₁⟩ := hfiniteClopen F.val (R t₁.val) hFt₁
@@ -198,12 +198,12 @@ theorem index_comparison {D : Set T} {Nbad : Set X}
   have hHavoid : trace H ⊆ M₀.valᶜ := by
     intro x hx hxM₀
     have hxnot : x ∉ M.val \ (F.val : Set X) := by
-      simpa only [H, removalOpen, trace_A] using hx
+      simpa only [H, removalOpen, trace_A] using! hx
     exact hxnot ⟨hM hxM₀, fun hxF => (F.property hxF).2 hxM₀⟩
   have hHCtrace : trace H ⊆ trace C := by
     intro x hx
     have hxnot : x ∉ M.val \ (F.val : Set X) := by
-      simpa only [H, removalOpen, trace_A] using hx
+      simpa only [H, removalOpen, trace_A] using! hx
     change WithScott.toScott (IdealPoint.e m x) ∈ C
     by_cases hxM : x ∈ M.val
     · have hxF : x ∈ F.val := by by_contra h; exact hxnot ⟨hxM, h⟩

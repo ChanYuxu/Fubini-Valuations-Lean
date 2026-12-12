@@ -87,7 +87,7 @@ def e (m : Measure X) (x : X) : IdealPoint m where
   kernel := {x}
   label := x
   label_mem := mem_singleton x
-  finite_outside V _ hx := (finite_singleton x).subset diff_subset
+  finite_outside V _ hx := (finite_singleton x).subset sdiff_subset
   compact := isCompact_singleton
   ideal := upperIdeal m {x}
   lower_bound N hN := ⟨hN.1, hN.2.mono_left subset_closure⟩
@@ -125,7 +125,7 @@ theorem e_le {x : X} {p : IdealPoint m} (h : e m x ≤ p) : p = e m x := by
     (singleton_subset_iff.mpr (hx ▸ p.label_mem))
   apply ext hK hx
   apply Subset.antisymm
-  · simpa only [hK] using p.upper_bound
+  · simpa only [hK] using! p.upper_bound
   · exact ideal_mono h
 
 instance : PartialOrder (IdealPoint m) where
@@ -185,17 +185,16 @@ theorem compact_filtered_containment {I : Type v} [Nonempty I]
     exact (mem_iInter.mp hy i₀).2 (hKO (mem_iInter.mpr
       (fun i => (mem_iInter.mp hy i).1)))
   obtain ⟨i, hi⟩ := (hc i₀).elim_directed_family_closed
-    (fun i => K i \ O) (fun i => (hc i).isClosed.inter ho.isClosed_compl) hempty
+    (fun i => K i \ O) (fun i => (hc i).isClosed.inter ho.isClosed_compl)
+    (Set.disjoint_iff_inter_eq_empty.mpr hempty)
     (by
       intro i j
       obtain ⟨k, hki, hkj⟩ := hd i j
-      exact ⟨k, diff_subset_diff_left hki, diff_subset_diff_left hkj⟩)
+      exact ⟨k, sdiff_subset_sdiff_left hki, sdiff_subset_sdiff_left hkj⟩)
   obtain ⟨j, hji, hj₀⟩ := hd i i₀
   refine ⟨j, fun y hy => ?_⟩
   by_contra hyO
-  have : y ∈ K i₀ ∩ (K i \ O) := ⟨hj₀ hy, hji hy, hyO⟩
-  rw [hi] at this
-  exact this
+  exact Set.disjoint_left.mp hi (hj₀ hy) ⟨hji hy, hyO⟩
 
 abbrev Branch (m : Measure X) (x : X) := {p : IdealPoint m // p.label = x}
 
@@ -234,7 +233,7 @@ noncomputable def branchSup {D : Set (Branch m x)} (hn : D.Nonempty)
     label_mem := mem_iInter.mpr (fun p : D =>
       Eq.mp (congrArg (fun z => z ∈ p.val.val.kernel) p.val.property) p.val.val.label_mem)
     finite_outside := fun V hV hx => (p₀.val.finite_outside V hV
-      (p₀.property.symm ▸ hx)).subset (diff_subset_diff_left hKsub)
+      (p₀.property.symm ▸ hx)).subset (sdiff_subset_sdiff_left hKsub)
     compact := p₀.val.compact.of_isClosed_subset
       (isClosed_iInter (fun p : D => p.val.val.compact.isClosed)) hKsub
     ideal := I
@@ -317,7 +316,7 @@ theorem isDcpo (m : Measure X) : IsDcpo (IdealPoint m) := by
       · intro hp; exact ⟨⟨p, hsame p hp hn.choose hn.choose_spec⟩, hp, rfl⟩
     rw [← he]
     exact branchSup_isLUB_ambient hB hBd
-  · push_neg at hsame
+  · push Not at hsame
     obtain ⟨p, hp, q, hq, hne⟩ := hsame
     obtain ⟨r, hr, hpr, hqr⟩ := hd p hp q hq
     have he := common_upper_different_labels hpr hqr hne

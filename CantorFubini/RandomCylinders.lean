@@ -126,7 +126,7 @@ theorem randomOpen_joint_isOpen : IsOpen {z : Cantor × Omega | z.1 ∈ randomOp
   have he : {z : Cantor × Omega | z.1 ∈ randomOpen z.2} =
       ⋃ n : ℕ, ⋂ i : Fin (n + 2), {z : Cantor × Omega | z.1 i.val = z.2 n i.val} := by
     ext z
-    simp only [mem_setOf_eq, randomOpen, Opens.mem_iSup, mem_cylinder, mem_iUnion, mem_iInter]
+    simp only [mem_ofPred_eq, randomOpen, Opens.mem_iSup, mem_cylinder, mem_iUnion, mem_iInter]
     exact exists_congr (fun n => ⟨fun h i => h i.val i.isLt, fun h i hi => h ⟨i, hi⟩⟩)
   rw [he]
   apply isOpen_iUnion
@@ -202,7 +202,7 @@ theorem one_sub_prod_one_sub_le_sum {ι : Type*} (f : ι → ℝ)
   | @insert a s ha ih =>
       rw [Finset.prod_insert ha, Finset.sum_insert ha]
       have hprod : ∏ i ∈ s, (1 - f i) ≤ 1 :=
-        Finset.prod_le_one (fun i _ => sub_nonneg.mpr (hf1 i))
+        Finset.prod_le_one₀ (fun i _ => sub_nonneg.mpr (hf1 i))
           (fun i _ => by linarith [hf0 i])
       have hmul := mul_le_of_le_one_right (hf0 a) hprod
       nlinarith
@@ -225,7 +225,7 @@ theorem q_bounds : 1 / 4 ≤ q ∧ q ≤ 1 / 2 := by
     have he : ∀ᶠ s : Finset ℕ in atTop,
         (∏ n ∈ s, (1 - hitLength n)) ≤ 1 - hitLength 0 := by
       refine eventually_atTop.mpr ⟨{0}, fun s hs => ?_⟩
-      have h := Finset.prod_le_prod_of_subset_of_le_one hs
+      have h := Finset.prod_le_prod_of_subset_of_le_one₀ hs
         (fun n _ => sub_nonneg.mpr (hitLength_le_one n))
         (fun n _ _ => by linarith [hitLength_nonneg n])
       simpa using h
@@ -263,7 +263,7 @@ theorem pointHit_isOpen (x : Cantor) : IsOpen (pointHit x) := randomOpen_inciden
 theorem pointHit_compl_eq_pi (x : Cantor) :
     (pointHit x)ᶜ = univ.pi (fun n : ℕ => (cylinder x (n + 2) : Set Cantor)ᶜ) := by
   ext t
-  simp only [pointHit, mem_compl_iff, mem_setOf_eq, randomOpen, Opens.mem_iSup,
+  simp only [pointHit, mem_compl_iff, mem_ofPred_eq, randomOpen, Opens.mem_iSup,
     not_exists, Set.mem_pi, mem_univ, true_implies]
   apply forall_congr'
   intro n

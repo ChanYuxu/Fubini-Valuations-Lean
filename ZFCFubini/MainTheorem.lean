@@ -35,19 +35,19 @@ theorem source_phi_level_mass (a : ℝ) (_ha0 : 0 ≤ a) :
       apply Opens.ext
       ext t
       rw [sourcePsi_literal]
-      simp only [mem_iInter, mem_setOf_eq, Opens.coe_top, mem_univ, iff_true]
+      simp only [mem_iInter, mem_ofPred_eq, Opens.coe_top, mem_univ, iff_true]
       intro M
       change a < realMass sourceNuProbability (sourceG M t)
       simpa only [sourceG_realMass_nu_one] using ha
     change (sourceEtaValuation A).toReal = _
-    rw [sourceEta_apply, hψ, Opens.coe_top, measure_univ, ENNReal.toReal_one, if_pos ha]
+    rw [sourceEta_apply, hψ, Opens.coe_top, measure_univ, ENNReal.toReal_one, ite_eq_left ha]
   · have hA : A = ⊥ := by
       apply Opens.ext
       ext H
       change (a < realMass sourceNuProbability (WithScott.ofScott H)) ↔ False
       exact iff_false_intro (not_lt_of_ge ((realMass_mem_unit sourceNuProbability
         (WithScott.ofScott H)).2.trans (le_of_not_gt ha)))
-    rw [hA, realMass_empty, if_neg ha]
+    rw [hA, realMass_empty, ite_eq_right ha]
 
 theorem source_f_level_mass (a : ℝ) (_ha0 : 0 ≤ a) :
     realMass sourceNuProbability
@@ -60,10 +60,10 @@ theorem source_f_level_mass (a : ℝ) (_ha0 : 0 ≤ a) :
     ext y
     change (a < sourceFReal (e circleModel y)) ↔ _
     rw [sourceFReal_maximal]
-    by_cases ha : a < q <;> simp only [ha, if_true, if_false, mem_univ, mem_empty_iff_false]
+    by_cases ha : a < q <;> simp only [ha, ite_true, ite_false, mem_univ, mem_empty_iff_false]
   change (sourceNu A).toReal = _
   rw [sourceNu_apply, htr]
-  by_cases ha : a < q <;> simp only [ha, if_true, if_false, measure_univ, measure_empty,
+  by_cases ha : a < q <;> simp only [ha, ite_true, ite_false, measure_univ, measure_empty,
     ENNReal.toReal_one, ENNReal.toReal_zero]
 
 theorem source_first_integral :

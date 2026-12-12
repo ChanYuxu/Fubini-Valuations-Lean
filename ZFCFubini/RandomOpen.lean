@@ -39,7 +39,7 @@ theorem randomBallUnion_incidence_isOpen {T : Type u} [PseudoMetricSpace T]
   have heq : {s : ℕ → T | t ∈ randomBallUnion r s} =
       ⋃ n, (fun s : ℕ → T => s n) ⁻¹' Metric.ball t (r n) := by
     ext s
-    simp only [mem_setOf_eq, randomBallUnion, mem_iUnion, Metric.mem_ball, mem_preimage]
+    simp only [mem_ofPred_eq, randomBallUnion, mem_iUnion, Metric.mem_ball, mem_preimage]
     simp only [dist_comm]
   rw [heq]
   exact isOpen_iUnion (fun n => Metric.isOpen_ball.preimage (continuous_apply n))

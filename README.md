@@ -48,6 +48,9 @@ Integrating the two strict-level profiles gives 1 and q.
   consisting of a countable compact kernel, a marked point and an ideal of
   null sets. Under fair-coin probability, [random cylinders](CantorFubini/RandomCylinders.lean)
   of length n + 2 give $q=1-\prod_{n\ge 0}(1-2^{-(n+2)})$.
+  [The fair-coin measure](CantorFubini/CantorProbability.lean) is uniform on
+  both Boolean values. The port proves total mass one and mass 1/2 for
+  each outcome with the Lean 4.35.0 Mathlib API.
   [The second valuation](CantorFubini/SecondValuation.lean) and the
   [integral calculation](CantorFubini/Main.lean) use this law. The theorem
   uses `q_bounds` to retain the lower bound 1/4 of the revised paper.

@@ -20,14 +20,14 @@ def generatedIdeal (m : Measure X) (K M : Set X) : NullIdeal m where
   empty_mem := by simp
   null hN := hN.1
   lower hN hL := ⟨measure_mono_null hL hN.1,
-    hN.2.mono_left (closure_mono (diff_subset_diff_left hL))⟩
+    hN.2.mono_left (closure_mono (sdiff_subset_sdiff_left hL))⟩
   union_mem hN hL := ⟨measure_union_null hN.1 hL.1, by
-    rw [union_diff_distrib, closure_union]
+    rw [union_sdiff_distrib, closure_union]
     exact disjoint_union_left.mpr ⟨hN.2, hL.2⟩⟩
 
 theorem generatedIdeal_lower (m : Measure X) (K M : Set X) :
     (lowerIdeal m K).sets ⊆ (generatedIdeal m K M).sets :=
-  fun _ hN => ⟨hN.1, hN.2.mono_left (closure_mono diff_subset)⟩
+  fun _ hN => ⟨hN.1, hN.2.mono_left (closure_mono sdiff_subset)⟩
 
 theorem generatedIdeal_upper (m : Measure X) (K M : Set X) (hMK : Disjoint M K) :
     (generatedIdeal m K M).sets ⊆ (upperIdeal m K).sets := by
@@ -42,7 +42,7 @@ theorem mem_generatedIdeal_iff (m : Measure X) (K M N : Set X) :
     m N = 0 ∧ ∃ N₀ ∈ (lowerIdeal m K).sets, N ⊆ M ∪ N₀ := by
   constructor
   · intro hN
-    exact ⟨hN.1, N \ M, ⟨measure_mono_null diff_subset hN.1, hN.2⟩, by
+    exact ⟨hN.1, N \ M, ⟨measure_mono_null sdiff_subset hN.1, hN.2⟩, by
       intro y hy; by_cases hyM : y ∈ M
       · exact Or.inl hyM
       · exact Or.inr ⟨hy, hyM⟩⟩
@@ -55,7 +55,7 @@ def r (m : Measure X) (x : X) (M : Set X) (hxM : x ∉ M) : IdealPoint m where
   kernel := {x}
   label := x
   label_mem := mem_singleton x
-  finite_outside V _ _ := (finite_singleton x).subset diff_subset
+  finite_outside V _ _ := (finite_singleton x).subset sdiff_subset
   compact := isCompact_singleton
   ideal := generatedIdeal m {x} M
   lower_bound := generatedIdeal_lower m {x} M
@@ -73,7 +73,7 @@ theorem r_directed (m : Measure X) (x : X) :
     fun h => h.elim M.property.2 N.property.2⟩, ?_, ?_⟩
   all_goals
     refine Or.inl ⟨rfl, Subset.rfl, fun L hL => ⟨hL.1, hL.2.mono_left
-      (closure_mono (diff_subset_diff_right ?_))⟩⟩
+      (closure_mono (sdiff_subset_sdiff_right ?_))⟩⟩
   · exact subset_union_left
   · exact subset_union_right
 

@@ -85,7 +85,7 @@ theorem finite_hitting_of_dense {D : Set Omega} {N : Set Cantor}
         have hxN : x ∉ N := hF x (Finset.mem_insert_self _ _)
         have hFN : ∀ y ∈ F, y ∉ N := fun y hy => hF y (Finset.mem_insert_of_mem hy)
         have hi := (hd x hxN).2.inter_of_isOpen_left (ih hFN) (hd x hxN).1
-        simpa only [Finset.mem_insert, forall_eq_or_imp, mem_setOf_eq, setOf_and] using hi
+        simpa only [Finset.mem_insert, forall_eq_or_imp, mem_ofPred_eq, ofPred_and] using hi
   obtain ⟨t, ht, hWt⟩ := hdense.exists_mem_open hWo hWn
   exact ⟨t, hWt, ht⟩
 

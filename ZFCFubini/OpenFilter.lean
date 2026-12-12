@@ -90,7 +90,7 @@ theorem not_mem_kernel_iff {F : OpenFilter tau} {x : X}
     x ∉ F.kernel ↔ {x}ᶜ ∈ F := by
   constructor
   · intro hx
-    simp only [kernel, Set.mem_setOf_eq, not_forall] at hx
+    simp only [kernel, Set.mem_ofPred_eq, not_forall] at hx
     obtain ⟨U, hU, hxU⟩ := hx
     apply F.upward hU h
     intro y hy hyx
@@ -127,7 +127,7 @@ theorem kernel_directedUnion {ι : Type v} [Nonempty ι]
     (F : ι → OpenFilter tau) (hF : Directed (· ≤ ·) F) :
     (directedUnion F hF).kernel = ⋂ i, (F i).kernel := by
   ext x
-  simp only [kernel, Set.mem_setOf_eq, mem_iInter, mem_directedUnion]
+  simp only [kernel, Set.mem_ofPred_eq, mem_iInter, mem_directedUnion]
   constructor
   · intro h i U hU; exact h U ⟨i, hU⟩
   · rintro h U ⟨i, hi⟩; exact h i U hi
@@ -188,7 +188,7 @@ theorem generated_le {B : Set (Set X)}
   have hi : ∀ S : Finset (Set X), (∀ V ∈ S, V ∈ B) → (⋂ V ∈ S, V) ∈ F := by
     intro S hS
     induction S using Finset.induction_on with
-    | empty => simpa using F.univ_mem
+    | empty => simpa using! F.univ_mem
     | @insert V S hVS ih =>
       rw [Finset.set_biInter_insert]
       exact F.inter_mem (hBF V (hS V (Finset.mem_insert_self _ _)))
@@ -199,7 +199,7 @@ theorem finset_inter_mem (F : OpenFilter tau) (S : Finset (Set X))
     (hS : ∀ U ∈ S, U ∈ F) : (⋂ U ∈ S, U) ∈ F := by
   classical
   induction S using Finset.induction_on with
-  | empty => simpa using F.univ_mem
+  | empty => simpa using! F.univ_mem
   | @insert U S hUS ih =>
     rw [Finset.set_biInter_insert]
     exact F.inter_mem (hS U (Finset.mem_insert_self _ _))
@@ -242,7 +242,7 @@ theorem countablyBased_generated (B : Set (Set X))
     (hc : B.Countable) : (generated B hB x hx).CountablyBased := by
   classical
   let C : Set (Set X) := Set.sInter '' {S : Set (Set X) | S.Finite ∧ S ⊆ B}
-  have hCcount : C.Countable := (Set.countable_setOf_finite_subset hc).image Set.sInter
+  have hCcount : C.Countable := (Set.countable_ofPred_finite_subset hc).image Set.sInter
   have hCnonempty : C.Nonempty := ⟨univ, ∅, ⟨Set.finite_empty, Set.empty_subset _⟩, by simp⟩
   obtain ⟨a, ha⟩ := hCcount.exists_eq_range hCnonempty
   refine ⟨a, ?_, ?_⟩

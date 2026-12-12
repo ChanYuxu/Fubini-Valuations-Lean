@@ -37,7 +37,7 @@ theorem unitIndicator_scottContinuous {P : Type u} [PartialOrder P]
       have hdW' : WithScott.toScott d ∈ W := hdW
       have hd1 : unitIndicator W d = unitOne := by
         change (if d ∈ W then unitOne else unitZero) = unitOne
-        exact if_pos hdW
+        exact ite_eq_left hdW
       simpa only [hd1] using hb (mem_image_of_mem (unitIndicator W) hdD)
   · have hall : ∀ d ∈ D, unitIndicator W d = unitZero := by
       intro d hdD

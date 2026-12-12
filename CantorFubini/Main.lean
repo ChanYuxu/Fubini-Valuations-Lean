@@ -122,12 +122,12 @@ theorem eta_nu_superlevel (a : ℝ) (ha : 0 ≤ a) :
       change a < (nu cantorMeasure (WithScott.ofScott (G cantorMeasure randomOpen M t))).toReal
       rw [nu_G_one, ENNReal.toReal_one]
       exact ha1
-    rw [eta_apply, hE, measure_univ, ENNReal.toReal_one, if_pos ha1]
+    rw [eta_apply, hE, measure_univ, ENNReal.toReal_one, ite_eq_left ha1]
   · have hE : E = ⊥ := by
       ext H
       change (a < realMass nuProbability (WithScott.ofScott H)) ↔ False
       exact iff_false_intro (fun h => ha1 (h.trans_le (realMass_mem_unit nuProbability _).2))
-    rw [hE, eta.strict, ENNReal.toReal_zero, if_neg ha1]
+    rw [hE, eta.strict, ENNReal.toReal_zero, ite_eq_right ha1]
 
 theorem first_integral_value :
     paperIntegral etaProbability

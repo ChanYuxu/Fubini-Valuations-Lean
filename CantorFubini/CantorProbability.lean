@@ -2,7 +2,7 @@ module
 
 public import CantorFubini.ParameterMeasure
 public import Mathlib.Probability.Distributions.Uniform
-public import Mathlib.MeasureTheory.Measure.Typeclasses.NoAtoms
+public import Mathlib.MeasureTheory.Measure.Typeclasses.NullSingletonClass
 public import Mathlib.Analysis.SpecificLimits.Basic
 public import Mathlib.Topology.Clopen
 
@@ -29,14 +29,14 @@ noncomputable instance cantorMetricSpace : MetricSpace Cantor :=
 
 noncomputable instance omegaMetricSpace : MetricSpace Omega := PiCountable.metricSpace
 
-noncomputable def fairCoin : Measure Bool := (PMF.uniformOfFintype Bool).toMeasure
+noncomputable def fairCoin : Measure Bool := Measure.uniformOfFinset Finset.univ
 instance fairCoin_probability : IsProbabilityMeasure fairCoin := by
-  unfold fairCoin
-  infer_instance
+  constructor
+  norm_num [fairCoin, Measure.uniformOfFinset_apply]
+  exact ENNReal.div_self two_ne_zero ENNReal.ofNat_ne_top
 
 @[simp] theorem fairCoin_singleton (b : Bool) : fairCoin {b} = (2 : ℝ≥0∞)⁻¹ := by
-  rw [fairCoin, PMF.toMeasure_apply_singleton _ _ (measurableSet_singleton _)]
-  simp [PMF.uniformOfFintype_apply]
+  simp [fairCoin]
 
 noncomputable def cantorMeasure : Measure Cantor := Measure.infinitePi (fun _ : ℕ => fairCoin)
 noncomputable def parameterProbability : Measure Omega :=
@@ -89,7 +89,7 @@ theorem exists_cylinder_subset {O : Set Cantor} (hO : IsOpen O) {x : Cantor} (hx
     ∃ n : ℕ, (cylinder x n : Set Cantor) ⊆ O := by
   obtain ⟨V, ⟨y, n, rfl⟩, hxV, hVO⟩ :=
     (PiNat.isTopologicalBasis_cylinders (fun _ : ℕ => Bool)).exists_subset_of_mem_open hx hO
-  exact ⟨n, by simpa only [← PiNat.mem_cylinder_iff_eq.mp hxV] using hVO⟩
+  exact ⟨n, by simpa only [← PiNat.mem_cylinder_iff_eq.mp hxV] using! hVO⟩
 
 def extendWord {n : ℕ} (w : Fin n → Bool) : Cantor :=
   fun i => if h : i < n then w ⟨i, h⟩ else false
@@ -105,7 +105,7 @@ theorem cylinders_countable :
   apply congrArg (fun U : Opens Cantor => (U : Set Cantor))
   apply cylinder_eq_of_mem
   intro i hi
-  simp only [extendWord, dif_pos hi]
+  simp only [extendWord, dite_eq_left hi]
 
 /-- Source statement that the literal finite-word cylinders form a countable
 clopen basis of the usual Cantor topology. -/
@@ -140,7 +140,7 @@ theorem cantorMeasure_cylinder (x : Cantor) (n : ℕ) :
   simp
 
 @[simp] theorem cantorMeasure_singleton (x : Cantor) : cantorMeasure {x} = 0 := by
-  apply le_antisymm _ (zero_le _)
+  apply le_antisymm _ bot_le
   have hb : ∀ n, cantorMeasure {x} ≤ ((2 : ℝ≥0∞)⁻¹) ^ n := by
     intro n
     rw [← cantorMeasure_cylinder x n]
@@ -148,7 +148,7 @@ theorem cantorMeasure_cylinder (x : Cantor) (n : ℕ) :
   exact ge_of_tendsto' (ENNReal.tendsto_pow_atTop_nhds_zero_of_lt_one
     (show (2 : ℝ≥0∞)⁻¹ < 1 by norm_num)) hb
 
-instance cantorMeasure_noAtoms : NoAtoms cantorMeasure := ⟨cantorMeasure_singleton⟩
+instance cantorMeasure_noAtoms : NullSingletonClass cantorMeasure := ⟨cantorMeasure_singleton⟩
 
 theorem cantorMeasure_countable {A : Set Cantor} (hA : A.Countable) : cantorMeasure A = 0 :=
   hA.measure_zero cantorMeasure

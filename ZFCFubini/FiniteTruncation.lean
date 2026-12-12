@@ -20,7 +20,7 @@ theorem kernel_diff_neighborhood_finite (p : Point M) {N : Set X}
   obtain ⟨y, hy, hyacc⟩ := hinf.exists_accPt_of_subset_isCompact
     (p.kernel_compact.diff hN) Subset.rfl
   have he : y = p.label := p.derived_subset y
-    (hyacc.mono (Filter.principal_mono.mpr Set.diff_subset))
+    (hyacc.mono (Filter.principal_mono.mpr Set.sdiff_subset))
   exact hy.2 (he ▸ hxN)
 
 theorem kernel_branchSup {x : X} {A : Set (Branch M x)}
