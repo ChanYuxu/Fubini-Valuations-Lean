@@ -1,0 +1,116 @@
+version: "v0.4"
+project:
+  name: "Two ZFC counterexamples to the Fubini equation for continuous valuations on dcpos"
+  description: |-
+    In 1989, Claire Jones and Gordon Plotkin conjectured that the Fubini equation for continuous valuations could fail on general dcpos. Jones proved a positive result for the product topology. The distinction matters because the Scott topology of the ordered product can be strictly finer. In 2021, Jia, Mislove and Zamdzhiev showed that central valuations form a commutative submonad.
+
+    This Lean 4 project formalizes two counterexamples in ZFC. In each, P is a dcpo and Q is the complete lattice of Scott-open subsets of P. The function w(p,H) is 1 when p belongs to H and 0 otherwise. It is Scott-continuous on the ordered product. There are continuous probability valuations on the full Scott spaces of P and Q such that integrating over P first gives 1, while integrating over Q first gives q < 1.
+
+    The first construction uses filters on the circle with its density topology and gives 0 < q ≤ 1/64. The second uses Cantor space with fair-coin probability and ideals of null sets and gives 1/4 ≤ q ≤ 1/2. The proofs compute both constants as infinite products subtracted from 1. Neither construction assumes the continuum hypothesis.
+  authors: ["Yuxu Chen"]
+  responsible_maintainers: ["Yuxu Chen"]
+  license: "Apache-2.0"
+repository:
+  role: substantive-development
+classification:
+  arxiv: ["math.GN", "cs.LO"]
+  msc2020: ["06B35", "28A25", "68Q55"]
+sources:
+  - title: "A ZFC counterexample to Fubini’s theorem for continuous valuations"
+    type: paper
+    relationship: formalizes
+    id: "https://github.com/ChanYuxu/Recent-Progress-on--Domain-Theory/blob/a9000755092a1fbd2212ad1cf55f3905c0648b7e/papers/zfc-fubini-counterexamples/filter-density-paper.pdf"
+    location: "Filter-density version, Lemma 7.2 and Theorem 7.3, equations (7.3)–(7.5)"
+    note: >-
+      The public PDF has no byline. SHA-256 544b0c9bec474520030f98e57a84f010d010c0bed15eb20cb024990ad0874090.
+      The AI-use statement appears on p. 26.
+  - title: "A ZFC counterexample to Fubini’s theorem for continuous valuations"
+    type: paper
+    relationship: formalizes
+    id: "https://github.com/ChanYuxu/Recent-Progress-on--Domain-Theory/blob/a9000755092a1fbd2212ad1cf55f3905c0648b7e/papers/zfc-fubini-counterexamples/cantor-ideal-paper.pdf"
+    location: "Cantor-ideal version, Lemma 6.2 and Theorem 6.3, pp. 16–17, equations (6.5)–(6.7)"
+    note: >-
+      The public PDF has no byline. SHA-256 c67d834b5fb59ed4575661d4409831338bd98204b021de5246809a3a962825c3.
+      The earlier main theorem states positivity. The bound 1/4 ≤ q is proved by q_bounds.
+  - title: "A probabilistic powerdomain of evaluations"
+    authors: ["Claire Jones", "Gordon D. Plotkin"]
+    type: paper
+    relationship: background
+    id: "https://doi.org/10.1109/LICS.1989.39173"
+    location: "LICS 1989, pp. 186–195, especially p. 190"
+    note: "The conjecture concerning the order of integration."
+  - title: "Probabilistic Non-determinism"
+    authors: ["Claire Jones"]
+    type: other
+    relationship: background
+    id: "https://hdl.handle.net/1842/413"
+    location: "University of Edinburgh, PhD thesis, 1990, Theorem 3.17"
+    note: "The positive result for the product topology."
+  - title: "The Central Valuations Monad"
+    authors: ["Xiaodong Jia", "Michael Mislove", "Vladimir Zamdzhiev"]
+    type: paper
+    relationship: background
+    id: "https://doi.org/10.4230/LIPIcs.CALCO.2021.18"
+    location: "CALCO 2021, equation (1) and Theorem 2"
+    note: "Central valuations and commutativity."
+related_formalizations:
+  - id: "https://github.com/ChanYuxu/Recent-Progress-on--Domain-Theory/tree/a9000755092a1fbd2212ad1cf55f3905c0648b7e/papers/zfc-fubini-counterexamples/lean/filter-density-zfc-fubini"
+    relationship: adapts
+    note: "The original filter-density Lean project. This port uses the import closure of ZFCFubini.MainTheorem."
+  - id: "https://github.com/ChanYuxu/Recent-Progress-on--Domain-Theory/tree/a9000755092a1fbd2212ad1cf55f3905c0648b7e/papers/zfc-fubini-counterexamples/lean/cantor-ideal-zfc-fubini"
+    relationship: adapts
+    note: "The original Cantor-ideal Lean project. This port uses the import closure of CantorFubini.Main."
+  - id: "https://github.com/ChanYuxu/Recent-Progress-on--Domain-Theory/tree/a9000755092a1fbd2212ad1cf55f3905c0648b7e/papers/ch-fubini-counterexample/lean/ch-fubini-counterexample-lean"
+    relationship: builds-on
+    note: "Some generic lemmas in the original projects were adapted from this development. No CH theorem or CH assumption is used."
+status:
+  scope: >-
+    The two main existence theorems, including the specified incidence
+    functions, full Scott topologies, integral values and quantitative bounds.
+    The witnesses have small carriers (Lean Type). The categorical consequences
+    and a complete comparison of the revised papers are outside this scope.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Classical.choice", "Quot.sound"]
+automation:
+  methods:
+    - method: other
+      framework: "ChatGPT"
+      models: ["ChatGPT5.6"]
+      tool_setup: >-
+        The author reports using ChatGPT5.6 for the original Lean proofs.
+        Both source papers credit ChatGPT with generating the initial
+        counterexample constructions and proofs, followed by checking and revision.
+    - method: agent
+      framework: "OpenAI Codex"
+      models: ["GPT-6"]
+      tool_setup: >-
+        Selection and port of the two Lean 4.30.0-rc2 proof developments,
+        design of a shared statement, proofs connecting both constructions
+        to it, comparison with the public PDFs, checks and release materials.
+  notes: "Yuxu Chen is the human author and maintainer of this formalization."
+review:
+  status: agent-reviewed
+  reviewers: ["OpenAI Codex (AI-assisted mathematical comparison)"]
+  notes: >-
+    Separate agent reviews checked the two source statements and construction
+    paths. Independent human mathematical review remains pending.
+fidelity:
+  divergences: >-
+    The public PDFs revise the texts originally used to develop the Lean proofs.
+    The comparison is confined to the two named results. The common statement
+    specifies the incidence relation and the values of both iterated integrals.
+    The particular carriers and valuations are exhibited in the proofs.
+    The interior in the integral definition has no effect on lower
+    semicontinuous functions. See README.md for the scope of the comparison.
+alignment:
+  namespace: FubiniCounterexamples
+  statements:
+    - source: "Filter-density Theorem 7.3 and Lemma 7.2"
+      lean: FubiniCounterexamples.filter_density
+      module: Solution
+      status: proved
+    - source: "Cantor-ideal Theorem 6.3 and bound from Lemma 6.2"
+      lean: FubiniCounterexamples.cantor_ideal
+      module: Solution
+      status: proved
